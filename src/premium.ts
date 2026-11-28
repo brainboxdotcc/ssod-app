@@ -43,3 +43,21 @@ export function saveBiography(bio: string) {
 		{ bio }
 	);
 }
+
+export async function getPremiumHandover(): Promise<string> {
+	const data = await premiumRequest<{ url: string }>(
+		'/auth/handover',
+		'POST'
+	);
+
+	const url = new URL(data.url);
+
+	if (
+		url.origin !== new URL(PREMIUM_API_URL).origin ||
+		!/^\/auth\/handover\/[A-Za-z0-9]{64}$/.test(url.pathname)
+	) {
+		throw new Error('Invalid authentication handover');
+	}
+
+	return url.href;
+}

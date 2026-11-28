@@ -1,0 +1,21 @@
+.upsell-link {
+	background: none;
+	border: none;
+	padding: 0;
+	color: inherit;
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.upsell-link:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.upsell-error {
+	display: block;
+	color: #e57373;
+	font-size: 0.85em;
+	margin-top: 0.4rem;
+}
