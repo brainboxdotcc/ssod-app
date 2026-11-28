@@ -3,6 +3,7 @@ import { spriteText } from './sprites';
 import { AnsiBlock } from './ansi';
 import { ChatBlock } from '../components/ChatBlock';
 import { ZoomableImage } from '../components/ZoomableImage';
+import UpsellComponent from '../components/UpsellComponent';
 
 function DiscordTimestamp({ seconds, format }: { seconds: number; format: string }) {
 	const [now, setNow] = useState(() => Date.now());
@@ -41,6 +42,26 @@ function DiscordTimestamp({ seconds, format }: { seconds: number; format: string
 	}
 
 	return <time dateTime={date.toISOString()} title={date.toLocaleString(locale)}>{label}</time>;
+}
+
+function richLink(href: string, text: React.ReactNode): React.ReactNode {
+	let hostname = '';
+
+	try {
+		hostname = new URL(href).hostname;
+	} catch {
+		// Retain normal link handling.
+	}
+
+	if (hostname === 'premium.ssod.org' || hostname === 'dev-premium.ssod.org') {
+		return <UpsellComponent text={text} />;
+	}
+
+	return (
+		<a href={href} target="_blank" rel="noopener noreferrer">
+			{text}
+		</a>
+	);
 }
 
 function richInline(text: string): React.ReactNode[] {
@@ -113,9 +134,7 @@ function richInline(text: string): React.ReactNode[] {
 				imageUrl ? (
 					<ZoomableImage className="inline-image" src={link[2]} alt={link[1]} />
 				) : (
-					<a href={link[2]} target="_blank" rel="noopener noreferrer">
-						{richInline(link[1])}
-					</a>
+					richLink(link[2], richInline(link[1]))
 				)
 			);
 
@@ -127,9 +146,7 @@ function richInline(text: string): React.ReactNode[] {
 		if (angle) {
 			flush();
 			append(
-				<a href={angle[1]} target="_blank" rel="noopener noreferrer">
-					{angle[1]}
-				</a>
+				richLink(angle[1], angle[1])
 			);
 			cursor += angle[0].length;
 			continue;
@@ -140,9 +157,7 @@ function richInline(text: string): React.ReactNode[] {
 			const address = url[0].replace(/[.,;!?]+$/, '');
 			flush();
 			append(
-				<a href={address} target="_blank" rel="noopener noreferrer">
-					{address}
-				</a>
+				richLink(address, address)
 			);
 			cursor += address.length;
 			continue;
